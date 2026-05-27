@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netshield"
+version = "0.1.0"
+description = "eBPF/XDP stateful packet filter with YAML policy and Prometheus metrics"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "GPL-2.0-only" }
+authors = [{ name = "Mo Shirmohammadi" }]
+keywords = ["ebpf", "xdp", "firewall", "networking", "prometheus"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: GNU General Public License v2 (GPLv2)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: System :: Networking :: Firewalls",
+]
+dependencies = [
+    "pyyaml>=6.0",
+    "jsonschema>=4.0",
+    "prometheus-client>=0.19",
+]
+
+[project.optional-dependencies]
+dev  = ["pytest>=8", "pytest-cov", "ruff"]
+test = ["scapy>=2.5"]
+
+[project.scripts]
+netshield = "netshield.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["userspace"]
+
+[tool.pytest.ini_options]
+testpaths = ["userspace/tests"]
+pythonpath = ["userspace"]

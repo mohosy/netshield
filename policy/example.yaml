@@ -1,0 +1,70 @@
+# NetShield policy file.
+#
+# Compiled into BPF map entries by `netshield compile`.
+# Rule evaluation order in-kernel:
+#   1. deny rules (LPM trie, CIDR-aware) -> XDP_DROP
+#   2. established flow in conntrack    -> XDP_PASS
+#   3. allow rules (LPM trie)           -> rate-limit then XDP_PASS
+#   4. otherwise apply `defaults.action`
+
+version: 1
+
+defaults:
+  action: deny                # default-deny posture
+  rate_limit:
+    packets_per_second: 10000 # per-source-IP, applied to new flows
+    burst: 200
+
+rules:
+
+  # --- Always-allowed corporate management network ---
+  - id: 10
+    name: allow_corp_management
+    action: allow
+    match:
+      src_cidrs:
+        - 10.10.0.0/16
+      protocol: any
+
+  # --- SSH from jumphost subnet only ---
+  - id: 11
+    name: allow_ssh_from_jumphost
+    action: allow
+    match:
+      src_cidrs:
+        - 10.20.5.0/24
+      protocol: tcp
+      dst_ports: [22]
+
+  # --- Public HTTPS, with stricter rate limit ---
+  - id: 20
+    name: allow_https_public
+    action: allow
+    match:
+      src_cidrs:
+        - 0.0.0.0/0
+      protocol: tcp
+      dst_ports: [443]
+    rate_limit:
+      packets_per_second: 5000
+      burst: 100
+
+  # --- Known abusive networks ---
+  - id: 90
+    name: block_threat_intel_feed
+    action: deny
+    match:
+      src_cidrs:
+        - 198.51.100.0/24       # RFC 5737 TEST-NET-2 (placeholder)
+        - 203.0.113.0/24        # RFC 5737 TEST-NET-3 (placeholder)
+
+  # --- Drop bogon source addresses ---
+  - id: 91
+    name: block_bogons
+    action: deny
+    match:
+      src_cidrs:
+        - 0.0.0.0/8
+        - 127.0.0.0/8
+        - 169.254.0.0/16
+        - 240.0.0.0/4

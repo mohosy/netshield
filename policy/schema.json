@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NetShield policy",
+  "type": "object",
+  "required": ["version", "defaults", "rules"],
+  "properties": {
+    "version": { "type": "integer", "enum": [1] },
+    "defaults": {
+      "type": "object",
+      "required": ["action"],
+      "properties": {
+        "action": { "type": "string", "enum": ["allow", "deny"] },
+        "rate_limit": {
+          "type": "object",
+          "properties": {
+            "packets_per_second": { "type": "integer", "minimum": 1 },
+            "burst":              { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "action", "match"],
+        "properties": {
+          "id":     { "type": "integer", "minimum": 1, "maximum": 255 },
+          "name":   { "type": "string", "minLength": 1, "maxLength": 64 },
+          "action": { "type": "string", "enum": ["allow", "deny", "rate_limit"] },
+          "match": {
+            "type": "object",
+            "properties": {
+              "src_cidrs": {
+                "type": "array",
+                "items": { "type": "string", "pattern": "^(?:[0-9]{1,3}\\.){3}[0-9]{1,3}/[0-9]{1,2}$" }
+              },
+              "protocol":  { "type": "string", "enum": ["tcp", "udp", "icmp", "any"] },
+              "dst_ports": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 65535 } }
+            }
+          },
+          "rate_limit": {
+            "type": "object",
+            "properties": {
+              "packets_per_second": { "type": "integer", "minimum": 1 },
+              "burst":              { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

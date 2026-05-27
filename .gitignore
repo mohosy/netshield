@@ -1,0 +1,31 @@
+# Build artifacts
+bpf/*.o
+bpf/*.skel.h
+*.so
+*.dylib
+*.dll
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+.venv/
+venv/
+dist/
+build/
+
+# Bench output
+benchmarks/results/
+/tmp/netshield-bench*
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
